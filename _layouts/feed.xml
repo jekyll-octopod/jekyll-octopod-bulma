@@ -13,11 +13,17 @@ layout: null
   <channel>
     <title>{{ site.title }}</title>
     <link>{{ site.url }}</link>
-    <atom:link href="{{ site.url }}/episodes.{{ page.format }}.rss{{page.myself}}" rel="self" type="application/rss+xml" title="{{ page.format }} Episode RSS-Feed"/>
-    <atom:link href="{{ site.url }}/episodes.{{ page.format }}.rss" rel="first" type="application/rss+xml" />
-    <atom:link href="{{ site.url }}/episodes{{page.last}}.{{ page.format }}.rss" rel="last" type="application/rss+xml" />
-    {% if page.next %}<atom:link href="{{ site.url }}/episodes{{page.next}}.{{ page.format }}.rss" rel="next" type="application/rss+xml" />{% endif %}
-    {% if page.prev %}<atom:link href="{{ site.url }}/episodes{{page.prev}}.{{ page.format }}.rss" rel="prev" type="application/rss+xml" />{% endif %}
+    {%- comment -%} *_url are set by jekyll-octopod >= 0.24 (honouring episode_feed_permalinks); the defaults keep older versions working. {%- endcomment -%}
+    {% capture default_self_url %}{{ site.url }}/episodes.{{ page.format }}.rss{{ page.myself }}{% endcapture %}
+    {% capture default_first_url %}{{ site.url }}/episodes.{{ page.format }}.rss{% endcapture %}
+    {% capture default_last_url %}{{ site.url }}/episodes{{ page.last }}.{{ page.format }}.rss{% endcapture %}
+    {% capture default_next_url %}{{ site.url }}/episodes{{ page.next }}.{{ page.format }}.rss{% endcapture %}
+    {% capture default_prev_url %}{{ site.url }}/episodes{{ page.prev }}.{{ page.format }}.rss{% endcapture %}
+    <atom:link href="{{ page.self_url | default: default_self_url }}" rel="self" type="application/rss+xml" title="{{ page.format }} Episode RSS-Feed"/>
+    <atom:link href="{{ page.first_url | default: default_first_url }}" rel="first" type="application/rss+xml" />
+    <atom:link href="{{ page.last_url | default: default_last_url }}" rel="last" type="application/rss+xml" />
+    {% if page.next %}<atom:link href="{{ page.next_url | default: default_next_url }}" rel="next" type="application/rss+xml" />{% endif %}
+    {% if page.prev %}<atom:link href="{{ page.prev_url | default: default_prev_url }}" rel="prev" type="application/rss+xml" />{% endif %}
 
     {{ site | episode_feeds_rss:page.format }}
     <description>{{ site.description | markdownify | strip_html }}</description>
@@ -55,14 +61,16 @@ layout: null
         {%- assign check = forloop.index0 | divided_by:site.episodes_per_feed_page | plus: 1 -%}
         {%- if check == page.page_number -%}
           <item>
-            <title>{{ post.title }} - {{ post.subtitle }}</title>
+            <title>{{ post.title }}{% if post.subtitle %} - {{ post.subtitle }}{% endif %}</title>
             <link>{{ site.url }}{{ post.url }}</link>
             <atom:link rel="http://podlove.org/deep-link" href="{{ site.url }}/players/{{ post.slug }}"/>
             <pubDate>{{ post.date | time_to_rssschema }}</pubDate>
             {% for category in post.categories %}
             <category><![CDATA[{{ category }}]]></category>
             {% endfor %}
-            <guid isPermaLink="false">{{ site.url }}{{ post.url }}</guid>
+            {%- comment -%} A guid: front-matter field (e.g. kept by octopod import) wins, so migrated episodes don't reappear as new in podcast apps. {%- endcomment -%}
+            {% assign default_guid = site.url | append: post.url %}
+            <guid isPermaLink="false">{{ post.guid | default: default_guid | xml_escape }}</guid>
             <description><![CDATA[{{ post.content | expand_urls: site.url | cdata_escape | remove_script_and_audio }}]]></description>
             <content:encoded><![CDATA[{{ post.content | expand_urls: site.url | cdata_escape | remove_script_and_audio }}]]></content:encoded>
             {% assign url = download_url | append: '/' | append: post.audio[page.format] %}

@@ -28,10 +28,12 @@
     "cover": "{{ site.url }}/assets/img/logo-360x360.png",
     "feeds": [
     {% for feed in site['episode_feed_formats'] %}
+      {%- capture feed_path %}/episodes.{{ feed }}.rss{% endcapture -%}
+      {%- assign feed_path = site.episode_feed_permalinks[feed] | default: feed_path %}
       {
         "type": "audio",
         "format": "{{ feed }}",
-        "url": "{{ site['url']}}/episodes.{{ feed }}.rss",
+        "url": "{{ site['url']}}{{ feed_path }}",
         "directory-url-itunes": "{{ site['itunes_url']}}",
         "variant": "high"
       },
@@ -46,7 +48,9 @@
 
 <ol type="i">
   {% for feed in site['episode_feed_formats'] %}
-    <li><a href="{{ site['url']}}/episodes.{{ feed }}.rss"><i class="las la-rss"></i> {{ feed }}-RSS-Feed</a></li>
+    {%- capture feed_path %}/episodes.{{ feed }}.rss{% endcapture -%}
+    {%- assign feed_path = site.episode_feed_permalinks[feed] | default: feed_path %}
+    <li><a href="{{ site['url']}}{{ feed_path }}"><i class="las la-rss"></i> {{ feed }}-RSS-Feed</a></li>
   {% endfor %}
 </ol>
 
