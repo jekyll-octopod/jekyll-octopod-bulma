@@ -11,7 +11,7 @@ layout: null
      version="2.0">
 
   <channel>
-    <title>{{ site.title }}</title>
+    <title>{{ site.title | xml_escape }}</title>
     <link>{{ site.url }}</link>
     {%- comment -%} *_url are set by jekyll-octopod >= 0.24 (honouring episode_feed_permalinks); the defaults keep older versions working. {%- endcomment -%}
     {% capture default_self_url %}{{ site.url }}/episodes.{{ page.format }}.rss{{ page.myself }}{% endcapture %}
@@ -28,23 +28,23 @@ layout: null
     {{ site | episode_feeds_rss:page.format }}
     <description>{{ site.description | markdownify | strip_html }}</description>
     <lastBuildDate>{{ site.time | time_to_rssschema }}</lastBuildDate>
-    <language>{{ site.language }}</language>
+    <language>{{ site.language | xml_escape }}</language>
     <generator>Jekyll-Octopod {{ site | version_string }}</generator>
 
     <itunes:summary>{{ site.description | markdownify | strip_html }}</itunes:summary>
-    <itunes:author>{{ site.author }}</itunes:author>
-    <itunes:explicit>{{ site.explicit }}</itunes:explicit>
+    <itunes:author>{{ site.author | xml_escape }}</itunes:author>
+    <itunes:explicit>{{ site.explicit | xml_escape }}</itunes:explicit>
     <itunes:image href="{{ site.url }}/assets/img/logo-itunes.jpg" />
     <itunes:owner>
-      <itunes:name>{{ site.author }}</itunes:name>
-      <itunes:email>{{ site.email }}</itunes:email>
+      <itunes:name>{{ site.author | xml_escape }}</itunes:name>
+      <itunes:email>{{ site.email | xml_escape }}</itunes:email>
     </itunes:owner>
-    <managingEditor>{{site.email}} ({{site.author}})</managingEditor>
-    <copyright>{{ site.license }}</copyright>
-    <itunes:subtitle>{{ site.subtitle }}</itunes:subtitle>
-    <itunes:keywords>{{ site.keywords | join:', ' }}</itunes:keywords>
+    <managingEditor>{{ site.email | xml_escape }} ({{ site.author | xml_escape }})</managingEditor>
+    <copyright>{{ site.license | xml_escape }}</copyright>
+    <itunes:subtitle>{{ site.subtitle | xml_escape }}</itunes:subtitle>
+    <itunes:keywords>{{ site.keywords | join:', ' | xml_escape }}</itunes:keywords>
     <image>
-      <title>{{ site.title }}</title>
+      <title>{{ site.title | xml_escape }}</title>
       <url>{{ site.url }}/assets/img/logo-itunes.jpg</url>
       <link>{{ site.url }}</link>
     </image>
@@ -61,12 +61,12 @@ layout: null
         {%- assign check = forloop.index0 | divided_by:site.episodes_per_feed_page | plus: 1 -%}
         {%- if check == page.page_number -%}
           <item>
-            <title>{{ post.title }}{% if post.subtitle %} - {{ post.subtitle }}{% endif %}</title>
+            <title>{{ post.title | xml_escape }}{% if post.subtitle %} - {{ post.subtitle | xml_escape }}{% endif %}</title>
             <link>{{ site.url }}{{ post.url }}</link>
-            <atom:link rel="http://podlove.org/deep-link" href="{{ site.url }}/players/{{ post.slug }}"/>
+            <atom:link rel="http://podlove.org/deep-link" href="{{ site.url }}/players/{{ post.slug | xml_escape }}"/>
             <pubDate>{{ post.date | time_to_rssschema }}</pubDate>
             {% for category in post.categories %}
-            <category><![CDATA[{{ category }}]]></category>
+            <category><![CDATA[{{ category | cdata_escape }}]]></category>
             {% endfor %}
             {%- comment -%} A guid: front-matter field (e.g. kept by octopod import) wins, so migrated episodes don't reappear as new in podcast apps. {%- endcomment -%}
             {% assign default_guid = site.url | append: post.url %}
@@ -75,41 +75,41 @@ layout: null
             <content:encoded><![CDATA[{{ post.content | expand_urls: site.url | cdata_escape | remove_script_and_audio }}]]></content:encoded>
             {% assign url = download_url | append: '/' | append: post.audio[page.format] %}
             {%- if post.filesize -%}
-              <enclosure url="{{ url }}" 
+              <enclosure url="{{ url | xml_escape }}" 
                          length="{{ post | size_by_format: page.format }}" 
                          type="{{ page.format | mime_type }}" />
             {%- else -%}
-              <enclosure url="{{ url }}" 
+              <enclosure url="{{ url | xml_escape }}" 
                          length="{{ post.audio | audio:page.format | file_size }}" 
                          type="{{ page.format | mime_type }}" />
             {% endif %}
-            <itunes:keywords>{{ post.tags }}</itunes:keywords>
-            <itunes:subtitle>{{ post.subtitle }}</itunes:subtitle>
-            <itunes:summary>{{ post.summary }}</itunes:summary>
-            <itunes:author>{{ post.author | otherwise:site.author }}</itunes:author>
-            <itunes:explicit>{{ post.explicit | otherwise:site.explicit }}</itunes:explicit>
-            <itunes:duration>{{ post.duration }}</itunes:duration>
+            <itunes:keywords>{{ post.tags | join:', ' | xml_escape }}</itunes:keywords>
+            <itunes:subtitle>{{ post.subtitle | xml_escape }}</itunes:subtitle>
+            <itunes:summary>{{ post.summary | xml_escape }}</itunes:summary>
+            <itunes:author>{{ post.author | otherwise:site.author | xml_escape }}</itunes:author>
+            <itunes:explicit>{{ post.explicit | otherwise:site.explicit | xml_escape }}</itunes:explicit>
+            <itunes:duration>{{ post.duration | xml_escape }}</itunes:duration>
             {%- if post.chapters -%}
             <psc:chapters version="1.1" xmlns:psc="http://podlove.org/simple-chapters">
               {%- for chapter in post.chapters -%}
-              <psc:chapter start="{{ chapter | split_chapter:'start' }}" title="{{ chapter | split_chapter:'title' }}" />
+              <psc:chapter start="{{ chapter | split_chapter:'start' | xml_escape }}" title="{{ chapter | split_chapter:'title' | xml_escape }}" />
               {% endfor %}
             </psc:chapters>
             {%- endif -%}
             {%- if post.contributors -%}
               {%- for contributor in post.contributors -%}
               <atom:contributor>
-                <atom:name>{{ contributor.name}}</atom:name>
-                <atom:uri>{{ contributor.uri}}</atom:uri>
-                <atom:email>{{ contributor.email}}</atom:email>
+                <atom:name>{{ contributor.name | xml_escape }}</atom:name>
+                <atom:uri>{{ contributor.uri | xml_escape }}</atom:uri>
+                <atom:email>{{ contributor.email | xml_escape }}</atom:email>
               </atom:contributor>
               {%- endfor -%}
             {%- endif -%}
             {%- if post.image -%}
-              <itunes:image href="{{ site.url }}/assets/img/{{post.image}}" />
+              <itunes:image href="{{ site.url }}/assets/img/{{ post.image | xml_escape }}" />
               <image>
-                <title>{{ post.image_title }}</title>
-                <url>{{ site.url }}/assets/img/{{post.image}}</url>
+                <title>{{ post.image_title | xml_escape }}</title>
+                <url>{{ site.url }}/assets/img/{{ post.image | xml_escape }}</url>
                 <link>{{ site.url }}</link>
               </image>
             {%- endif -%}
